@@ -5703,10 +5703,107 @@
             gap: 4px;
             flex-wrap: wrap;
         }
+        /* Barra note desktop compatta, nello stile della nota standard */
+        @media (min-width: 769px) {
+            #viewNote .note-compact-table .nc-note-row td {
+                padding: 1px 10px 3px;
+                background: #fff;
+                border-bottom: 1px solid #f1f5f9;
+                line-height: 1;
+            }
+            #viewNote .note-compact-table .nc-note-bar {
+                display: flex;
+                align-items: center;
+                gap: 5px;
+                width: 100%;
+                min-width: 0;
+                box-sizing: border-box;
+                height: 23px;
+                padding: 0 6px;
+                border: 1px solid #fde68a;
+                border-radius: 6px;
+                background: linear-gradient(90deg, #fffbeb, #fefce8);
+                box-shadow: none;
+            }
+            #viewNote .note-compact-table .nc-note-label {
+                flex: 0 0 auto;
+                color: #b45309;
+                font-size: 0.65rem;
+                font-weight: 700;
+                white-space: nowrap;
+            }
+            #viewNote .note-compact-table .nc-note-input {
+                flex: 1 1 auto;
+                width: 100%;
+                max-width: none;
+                min-width: 0;
+                height: 20px;
+                min-height: 0;
+                margin: 0;
+                padding: 1px 3px;
+                border: 0;
+                outline: 0;
+                box-shadow: none;
+                background: transparent;
+                color: var(--text);
+                font-size: 0.72rem;
+                line-height: 18px;
+            }
+            #viewNote .note-compact-table .nc-note-input:focus {
+                border: 0;
+                outline: 0;
+                box-shadow: none;
+            }
+        }
+        @media (max-width: 768px) {
+            #viewNote .note-compact-table .nc-note-row {
+                display: none;
+            }
+        }
         .note-compact-table .nc-actions .btn {
             min-height: 30px;
             padding: 4px 8px;
             font-size: 0.72rem;
+        }
+        .note-compact-table .nc-scadenza-cell {
+            min-width: 190px;
+        }
+        .note-compact-table .nc-scadenza-cell .nc-inline-note {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            width: 100%;
+            min-width: 150px;
+            max-width: 100%;
+            box-sizing: border-box;
+            margin-top: 3px;
+            padding: 1px 5px;
+            border: 1px solid #fde68a;
+            border-radius: 5px;
+            background: #fffbeb;
+        }
+        .note-compact-table .nc-inline-note > span {
+            flex: 0 0 auto;
+            font-size: 0.68rem;
+            line-height: 1;
+        }
+        .note-compact-table .nc-inline-note .nc-note-input {
+            flex: 1 1 auto;
+            width: 100%;
+            min-width: 0;
+            height: 19px;
+            min-height: 0;
+            padding: 0 2px;
+            border: 0;
+            background: transparent;
+            box-shadow: none;
+            font-size: 0.7rem;
+            line-height: 18px;
+        }
+        .note-compact-table .nc-inline-note .nc-note-input:focus {
+            outline: none;
+            border: 0;
+            box-shadow: none;
         }
         .note-compact-table .nc-input {
             width: 100%;
@@ -7273,7 +7370,174 @@
             justify-content: center;
             min-height: 44px;
         }
-    </style>
+    
+        /* ===== Bozze percorsi (kanban) ===== */
+        #viewBozzePercorsi .bozze-layout {
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            gap: 16px;
+            align-items: start;
+            padding: 0 4px 24px;
+        }
+        @media (max-width: 900px) {
+            #viewBozzePercorsi .bozze-layout { grid-template-columns: 1fr; }
+        }
+        .bozze-pool {
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 12px;
+            position: sticky;
+            top: 12px;
+            max-height: calc(100vh - 120px);
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 4px 16px rgba(15,23,42,0.05);
+        }
+        .bozze-pool-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 0.92rem;
+        }
+        .bozze-count {
+            background: #fce7f3;
+            color: #9d174d;
+            font-weight: 800;
+            font-size: 0.75rem;
+            padding: 2px 8px;
+            border-radius: 999px;
+        }
+        .bozze-pool-list {
+            overflow-y: auto;
+            flex: 1;
+            min-height: 120px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .bozze-board {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            align-items: flex-start;
+            min-height: 280px;
+        }
+        .bozze-col {
+            width: 220px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 4px 14px rgba(15,23,42,0.06);
+            transition: box-shadow .15s ease, transform .15s ease;
+        }
+        .bozze-col.drag-over {
+            border-color: #db2777;
+            box-shadow: 0 0 0 3px rgba(219,39,119,0.18);
+        }
+        .bozze-col-head {
+            padding: 10px 10px 8px;
+            border-bottom: 1px solid #e2e8f0;
+            background: linear-gradient(180deg, #fff 0%, #fdf2f8 100%);
+            border-radius: 16px 16px 0 0;
+            cursor: grab;
+        }
+        .bozze-col-head input.bozze-title {
+            width: 100%;
+            border: 1px solid transparent;
+            background: transparent;
+            font-weight: 800;
+            font-size: 0.95rem;
+            color: #9d174d;
+            padding: 4px 6px;
+            border-radius: 8px;
+        }
+        .bozze-col-head input.bozze-title:focus {
+            outline: none;
+            border-color: #f9a8d4;
+            background: #fff;
+        }
+        .bozze-col-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 6px 4px;
+            font-size: 0.72rem;
+            color: #64748b;
+            font-weight: 700;
+        }
+        .bozze-col-actions {
+            display: flex;
+            gap: 4px;
+        }
+        .bozze-col-actions button {
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-size: 0.85rem;
+            padding: 2px 4px;
+            border-radius: 6px;
+        }
+        .bozze-col-actions button:hover { background: #fce7f3; }
+        .bozze-col-body {
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            min-height: 80px;
+            max-height: 420px;
+            overflow-y: auto;
+        }
+        .bozze-chip {
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 8px 10px;
+            cursor: grab;
+            box-shadow: 0 1px 3px rgba(15,23,42,0.04);
+            transition: transform .12s ease, box-shadow .12s ease;
+            user-select: none;
+        }
+        .bozze-chip:active { cursor: grabbing; }
+        .bozze-chip.dragging {
+            opacity: 0.55;
+            transform: scale(0.98);
+        }
+        .bozze-chip .bn {
+            font-weight: 800;
+            font-size: 0.84rem;
+            color: #0f172a;
+            line-height: 1.25;
+            margin-bottom: 3px;
+        }
+        .bozze-chip .bm {
+            font-size: 0.72rem;
+            color: #64748b;
+            font-weight: 600;
+            line-height: 1.3;
+        }
+        .bozze-empty {
+            text-align: center;
+            color: #94a3b8;
+            font-size: 0.82rem;
+            padding: 16px 8px;
+            border: 1px dashed #cbd5e1;
+            border-radius: 12px;
+        }
+        .bozze-board-empty {
+            flex: 1;
+            min-width: 220px;
+            padding: 28px;
+            text-align: center;
+            color: #64748b;
+            border: 2px dashed #e2e8f0;
+            border-radius: 16px;
+            background: #fafafa;
+        }
+</style>
 
 <style id="desktop-dark-theme">
 html[data-theme="dark"] {
@@ -7422,6 +7686,11 @@ html[data-theme="dark"] a { color: #f9a8d4; }
                 <span class="nav-ico-wrap"><span class="nav-ico">📋</span></span>
                 <span class="nav-txt-wrap"><span class="nav-txt">Pre-pianif.</span><span class="nav-desc">In attesa di tappa</span></span>
                 <span class="nav-badge badge-prep" id="navPrepCount">0</span>
+            </button>
+            <button type="button" class="portal-nav-btn" id="navBozzePercorsi" onclick="switchView('bozzePercorsi')">
+                <span class="nav-ico-wrap"><span class="nav-ico">🧩</span></span>
+                <span class="nav-txt-wrap"><span class="nav-txt">Bozze percorsi</span><span class="nav-desc">Organizza i clienti Prep</span></span>
+                <span class="nav-badge" id="navBozzeCount">0</span>
             </button>
             <button type="button" class="portal-nav-btn" id="navConsigli" onclick="switchView('consigli')">
                 <span class="nav-ico-wrap"><span class="nav-ico">💡</span></span>
@@ -7951,6 +8220,34 @@ html[data-theme="dark"] a { color: #f9a8d4; }
         <div id="prepMiniList"></div>
     </div>
 </div><!-- /#viewPrep -->
+
+<div id="viewBozzePercorsi" class="view-panel">
+    <div class="header-bar">
+        <div class="header-title-group">
+            <h1>🧩 Bozze percorsi</h1>
+            <p class="header-sub" style="margin:4px 0 0;color:var(--muted,#64748b);font-size:0.9rem;">Organizza i clienti in Pre-pianificazione in percorsi provvisori. Solo nome e modello · trascina tra i riquadri.</p>
+        </div>
+        <div class="header-actions header-actions-right" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+            <button type="button" class="btn btn-primary" onclick="bozzeNewRoute()">➕ Nuovo percorso</button>
+            <button type="button" class="btn" onclick="bozzeAutoByRegion()" title="Crea una bozza per ogni regione dei clienti disponibili">📍 Auto per regione</button>
+            <button type="button" class="btn" onclick="bozzeClearEmpty()" title="Elimina bozze senza clienti">🧹 Svuota vuote</button>
+        </div>
+    </div>
+
+    <div class="bozze-layout">
+        <aside class="bozze-pool" id="bozzePool">
+            <div class="bozze-pool-head">
+                <strong>Disponibili in Prep</strong>
+                <span class="bozze-count" id="bozzePoolCount">0</span>
+            </div>
+            <input type="search" id="bozzePoolSearch" class="input-control" placeholder="Cerca nome o modello…" oninput="renderBozzePercorsi()" style="margin-bottom:10px;">
+            <div class="bozze-pool-list" id="bozzePoolList"></div>
+        </aside>
+        <div class="bozze-board" id="bozzeBoard"></div>
+    </div>
+</div><!-- /#viewBozzePercorsi -->
+
+
 
 <div id="viewConsigli" class="view-panel">
     <div class="header-bar">
@@ -12970,7 +13267,11 @@ html[data-theme="dark"] a { color: #f9a8d4; }
                 '</td>' +
                 '<td class="nc-wrap">' + modelsHtml + luogoHtml + '</td>' +
                 '<td>' + dataHtml + '</td>' +
-                '<td>' + scadHtml + '</td>' +
+                '<td class="nc-scadenza-cell">' + scadHtml +
+                '<div class="nc-inline-note" title="Nota cliente"><span>📝</span>' +
+                '<input type="text" class="note-input nc-note-input" data-note-id="' + String(c.id).replace(/"/g, '&quot;') + '" ' +
+                'value="' + String(c.notaDisponibilita || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;') + '" ' +
+                'placeholder="Nota..." aria-label="Note cliente"></div></td>' +
                 '<td>' + ordHtml + '</td>' +
                 trackTd +
                 '<td><div class="nc-dots">' + dots.join('') + '</div></td>' +
@@ -13137,6 +13438,7 @@ html[data-theme="dark"] a { color: #f9a8d4; }
         }
         if (document.getElementById('navPrepCount')) {
             document.getElementById('navPrepCount').textContent = clients.filter(c => isInPrep(c)).length;
+            try { var _bd = loadBozzeRoutes(); var _be = document.getElementById('navBozzeCount'); if (_be) _be.textContent = String((_bd.routes||[]).length); } catch(e) {}
         }
 
         if (filteredClients.length === 0) {
@@ -23265,6 +23567,272 @@ html[data-theme="dark"] a { color: #f9a8d4; }
         }
     };
 
+    
+    // ===== Bozze percorsi (desktop) =====
+    var BOZZE_LS_KEY = 'note_clienti_bozze_percorsi';
+    var _bozzeDrag = null; // { clientId, fromRouteId|null }
+
+    function loadBozzeRoutes() {
+        try {
+            var raw = localStorage.getItem(BOZZE_LS_KEY);
+            var data = raw ? JSON.parse(raw) : null;
+            if (!data || !Array.isArray(data.routes)) return { routes: [] };
+            return data;
+        } catch (e) { return { routes: [] }; }
+    }
+    function saveBozzeRoutes(data) {
+        try { localStorage.setItem(BOZZE_LS_KEY, JSON.stringify(data)); } catch (e) {}
+    }
+    function bozzeClientModelLabel(c) {
+        if (!c) return '—';
+        if (typeof modelsLabel === 'function') {
+            try { return modelsLabel(c) || '—'; } catch (e) {}
+        }
+        if (Array.isArray(c.modelli) && c.modelli.length) {
+            return c.modelli.map(function (m) {
+                return ((m && m.nome) || m || '') + (m && m.qta ? (' ×' + m.qta) : '');
+            }).filter(Boolean).join(', ') || '—';
+        }
+        return c.modello || '—';
+    }
+    function bozzePrepClients() {
+        return (clients || []).filter(function (c) {
+            try { return typeof isInPrep === 'function' ? isInPrep(c) : !!(c && c.inPrep && !c.installato && !c.standby); }
+            catch (e) { return !!(c && c.inPrep); }
+        });
+    }
+    function bozzeAssignedIds(data) {
+        var set = {};
+        (data.routes || []).forEach(function (r) {
+            (r.clientIds || []).forEach(function (id) { set[String(id)] = true; });
+        });
+        return set;
+    }
+    function bozzeNewRoute(name) {
+        var data = loadBozzeRoutes();
+        var id = 'r_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+        data.routes.push({
+            id: id,
+            name: name || ('Percorso ' + (data.routes.length + 1)),
+            clientIds: [],
+            color: bozzeNextColor(data.routes.length)
+        });
+        saveBozzeRoutes(data);
+        renderBozzePercorsi();
+        return id;
+    }
+    function bozzeNextColor(i) {
+        var colors = ['#fce7f3', '#e0e7ff', '#dcfce7', '#ffedd5', '#e0f2fe', '#f3e8ff', '#fef9c3'];
+        return colors[i % colors.length];
+    }
+    function bozzeRenameRoute(routeId, name) {
+        var data = loadBozzeRoutes();
+        var r = data.routes.find(function (x) { return x.id === routeId; });
+        if (!r) return;
+        r.name = String(name || '').trim() || r.name;
+        saveBozzeRoutes(data);
+    }
+    function bozzeDeleteRoute(routeId) {
+        if (!confirm('Eliminare questa bozza percorso? I clienti restano in Prep.')) return;
+        var data = loadBozzeRoutes();
+        data.routes = data.routes.filter(function (r) { return r.id !== routeId; });
+        saveBozzeRoutes(data);
+        renderBozzePercorsi();
+    }
+    function bozzeClearEmpty() {
+        var data = loadBozzeRoutes();
+        data.routes = data.routes.filter(function (r) { return (r.clientIds || []).length > 0; });
+        saveBozzeRoutes(data);
+        renderBozzePercorsi();
+    }
+    function bozzeMoveClient(clientId, toRouteId) {
+        var data = loadBozzeRoutes();
+        var cid = String(clientId);
+        data.routes.forEach(function (r) {
+            r.clientIds = (r.clientIds || []).filter(function (id) { return String(id) !== cid; });
+        });
+        if (toRouteId) {
+            var dest = data.routes.find(function (r) { return r.id === toRouteId; });
+            if (dest) {
+                if (!dest.clientIds) dest.clientIds = [];
+                if (dest.clientIds.indexOf(cid) < 0) dest.clientIds.push(cid);
+            }
+        }
+        saveBozzeRoutes(data);
+        renderBozzePercorsi();
+    }
+    function bozzeAutoByRegion() {
+        var prep = bozzePrepClients();
+        var data = loadBozzeRoutes();
+        var assigned = bozzeAssignedIds(data);
+        var byReg = {};
+        prep.forEach(function (c) {
+            if (assigned[String(c.id)]) return;
+            var reg = String(c.regione || c.provincia || 'Senza regione').trim() || 'Senza regione';
+            if (!byReg[reg]) byReg[reg] = [];
+            byReg[reg].push(String(c.id));
+        });
+        var keys = Object.keys(byReg).sort(function (a, b) { return a.localeCompare(b, 'it'); });
+        if (!keys.length) {
+            alert('Nessun cliente Prep libero da raggruppare.');
+            return;
+        }
+        keys.forEach(function (reg) {
+            var existing = data.routes.find(function (r) { return String(r.name).toUpperCase() === reg.toUpperCase(); });
+            if (!existing) {
+                existing = {
+                    id: 'r_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6),
+                    name: reg,
+                    clientIds: [],
+                    color: bozzeNextColor(data.routes.length)
+                };
+                data.routes.push(existing);
+            }
+            byReg[reg].forEach(function (id) {
+                if (existing.clientIds.indexOf(id) < 0) existing.clientIds.push(id);
+            });
+        });
+        saveBozzeRoutes(data);
+        renderBozzePercorsi();
+    }
+    function bozzeChipHtml(c) {
+        var nome = (c && c.nome) ? c.nome : 'Cliente';
+        var mod = bozzeClientModelLabel(c);
+        return '<div class="bozze-chip" draggable="true" data-client-id="' + String(c.id).replace(/"/g, '') + '"'
+            + ' ondragstart="bozzeOnDragStart(event,\'' + String(c.id).replace(/'/g, "\\'") + '\')"'
+            + ' ondragend="bozzeOnDragEnd(event)">'
+            + '<div class="bn"></div><div class="bm"></div></div>'
+            .replace('<div class="bn"></div>', '<div class="bn">' + escapeHtmlBozze(nome) + '</div>')
+            .replace('<div class="bm"></div>', '<div class="bm">' + escapeHtmlBozze(mod) + '</div>');
+    }
+    function escapeHtmlBozze(s) {
+        return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    function bozzeOnDragStart(ev, clientId) {
+        _bozzeDrag = { clientId: String(clientId) };
+        try {
+            ev.dataTransfer.setData('text/plain', String(clientId));
+            ev.dataTransfer.effectAllowed = 'move';
+        } catch (e) {}
+        if (ev.currentTarget) ev.currentTarget.classList.add('dragging');
+    }
+    function bozzeOnDragEnd(ev) {
+        if (ev.currentTarget) ev.currentTarget.classList.remove('dragging');
+        document.querySelectorAll('.bozze-col.drag-over').forEach(function (el) { el.classList.remove('drag-over'); });
+        _bozzeDrag = null;
+    }
+    function bozzeAllowDrop(ev) {
+        ev.preventDefault();
+        try { ev.dataTransfer.dropEffect = 'move'; } catch (e) {}
+        var col = ev.currentTarget;
+        if (col && col.classList) col.classList.add('drag-over');
+    }
+    function bozzeDragLeave(ev) {
+        var col = ev.currentTarget;
+        if (col && col.classList) col.classList.remove('drag-over');
+    }
+    function bozzeDropOnRoute(ev, routeId) {
+        ev.preventDefault();
+        var col = ev.currentTarget;
+        if (col && col.classList) col.classList.remove('drag-over');
+        var cid = null;
+        try { cid = ev.dataTransfer.getData('text/plain'); } catch (e) {}
+        if (!cid && _bozzeDrag) cid = _bozzeDrag.clientId;
+        if (!cid) return;
+        bozzeMoveClient(cid, routeId || null);
+    }
+    function bozzeDropOnPool(ev) {
+        ev.preventDefault();
+        var cid = null;
+        try { cid = ev.dataTransfer.getData('text/plain'); } catch (e) {}
+        if (!cid && _bozzeDrag) cid = _bozzeDrag.clientId;
+        if (!cid) return;
+        bozzeMoveClient(cid, null);
+    }
+    function renderBozzePercorsi() {
+        var data = loadBozzeRoutes();
+        var prep = bozzePrepClients();
+        var byId = {};
+        prep.forEach(function (c) { byId[String(c.id)] = c; });
+
+        // pulisci id non più in prep
+        var changed = false;
+        data.routes.forEach(function (r) {
+            var before = (r.clientIds || []).length;
+            r.clientIds = (r.clientIds || []).filter(function (id) { return !!byId[String(id)]; });
+            if (r.clientIds.length !== before) changed = true;
+        });
+        if (changed) saveBozzeRoutes(data);
+
+        var assigned = bozzeAssignedIds(data);
+        var q = ((document.getElementById('bozzePoolSearch') || {}).value || '').toLowerCase().trim();
+        var available = prep.filter(function (c) {
+            if (assigned[String(c.id)]) return false;
+            if (!q) return true;
+            var blob = (c.nome + ' ' + bozzeClientModelLabel(c)).toLowerCase();
+            return blob.indexOf(q) >= 0;
+        });
+
+        var poolList = document.getElementById('bozzePoolList');
+        var poolCount = document.getElementById('bozzePoolCount');
+        if (poolCount) poolCount.textContent = String(available.length);
+        if (poolList) {
+            if (!available.length) {
+                poolList.innerHTML = '<div class="bozze-empty">Nessun cliente libero.<br>Trascina qui per togliere da un percorso.</div>';
+            } else {
+                poolList.innerHTML = available
+                    .slice()
+                    .sort(function (a, b) { return String(a.nome || '').localeCompare(String(b.nome || ''), 'it'); })
+                    .map(bozzeChipHtml).join('');
+            }
+            poolList.ondragover = function (e) { e.preventDefault(); };
+            poolList.ondrop = bozzeDropOnPool;
+        }
+
+        var board = document.getElementById('bozzeBoard');
+        if (!board) return;
+        if (!data.routes.length) {
+            board.innerHTML = '<div class="bozze-board-empty">Nessuna bozza ancora.<br><strong>Nuovo percorso</strong> per creare un riquadro, poi trascina i clienti.</div>';
+        } else {
+            board.innerHTML = data.routes.map(function (r) {
+                var cards = (r.clientIds || []).map(function (id) { return byId[String(id)]; }).filter(Boolean);
+                var body = cards.length
+                    ? cards.map(bozzeChipHtml).join('')
+                    : '<div class="bozze-empty">Trascina qui i clienti</div>';
+                var bg = r.color || '#f8fafc';
+                return '<div class="bozze-col" data-route-id="' + r.id + '" style="background:' + bg + ';"'
+                    + ' ondragover="bozzeAllowDrop(event)" ondragleave="bozzeDragLeave(event)"'
+                    + ' ondrop="bozzeDropOnRoute(event,\'' + r.id + '\')">'
+                    + '<div class="bozze-col-head">'
+                    + '<input class="bozze-title" value="' + escapeHtmlBozze(r.name || '') + '" '
+                    + 'onchange="bozzeRenameRoute(\'' + r.id + '\', this.value)" '
+                    + 'onkeydown="if(event.key===\'Enter\'){this.blur();}">'
+                    + '<div class="bozze-col-meta"><span>' + cards.length + ' client' + (cards.length === 1 ? 'e' : 'i') + '</span>'
+                    + '<span class="bozze-col-actions">'
+                    + '<button type="button" title="Elimina bozza" onclick="bozzeDeleteRoute(\'' + r.id + '\')">🗑️</button>'
+                    + '</span></div></div>'
+                    + '<div class="bozze-col-body">' + body + '</div></div>';
+            }).join('');
+        }
+
+        var nav = document.getElementById('navBozzeCount');
+        if (nav) nav.textContent = String(data.routes.length);
+    }
+    window.renderBozzePercorsi = renderBozzePercorsi;
+    window.bozzeNewRoute = bozzeNewRoute;
+    window.bozzeDeleteRoute = bozzeDeleteRoute;
+    window.bozzeRenameRoute = bozzeRenameRoute;
+    window.bozzeClearEmpty = bozzeClearEmpty;
+    window.bozzeAutoByRegion = bozzeAutoByRegion;
+    window.bozzeOnDragStart = bozzeOnDragStart;
+    window.bozzeOnDragEnd = bozzeOnDragEnd;
+    window.bozzeAllowDrop = bozzeAllowDrop;
+    window.bozzeDragLeave = bozzeDragLeave;
+    window.bozzeDropOnRoute = bozzeDropOnRoute;
+    window.bozzeDropOnPool = bozzeDropOnPool;
+    window.bozzeMoveClient = bozzeMoveClient;
+
+
     window.switchView = function(view) {
         try { closeMobileMoreSheet(); } catch (e) {}
         try { updateIphoneTabbar(view); } catch (e) {}
@@ -23278,6 +23846,8 @@ html[data-theme="dark"] a { color: #f9a8d4; }
         const viewMeteo = document.getElementById('viewMeteo');
         if (viewMeteo) viewMeteo.classList.toggle('active', view === 'meteo');
         document.getElementById('viewPrep').classList.toggle('active', view === 'prep');
+        const viewBozzePercorsi = document.getElementById('viewBozzePercorsi');
+        if (viewBozzePercorsi) viewBozzePercorsi.classList.toggle('active', view === 'bozzePercorsi');
         const viewDashboard = document.getElementById('viewDashboard');
         if (viewDashboard) viewDashboard.classList.toggle('active', view === 'dashboard');
         const viewConsigli = document.getElementById('viewConsigli');
@@ -23295,6 +23865,8 @@ html[data-theme="dark"] a { color: #f9a8d4; }
         if (navPercorso) navPercorso.classList.toggle('active', view === 'percorso');
         const navMeteo = document.getElementById('navMeteo');
         if (navMeteo) navMeteo.classList.toggle('active', view === 'meteo');
+        const navBozzePercorsi = document.getElementById('navBozzePercorsi');
+        if (navBozzePercorsi) navBozzePercorsi.classList.toggle('active', view === 'bozzePercorsi');
         document.getElementById('navPrep').classList.toggle('active', view === 'prep');
         const navConsigli = document.getElementById('navConsigli');
         if (navConsigli) navConsigli.classList.toggle('active', view === 'consigli');
@@ -23325,6 +23897,7 @@ html[data-theme="dark"] a { color: #f9a8d4; }
         if (view === 'dashboard') {
             try { renderDashboardPage(); } catch (e) { console.error(e); }
         }
+        if (view === 'bozzePercorsi') { try { renderBozzePercorsi(); } catch (e) { console.error(e); } }
         if (view === 'consigli') {
             try {
                 // Allinea indirizzi a quelli salvati/puliti in Prep, poi ricalcola
