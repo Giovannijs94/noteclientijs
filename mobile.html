@@ -1249,6 +1249,26 @@
       height: 1px;
       background: var(--border);
     }
+
+    .mcal-toolbar{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin:4px 0 14px}
+    .mcal-toolbar strong{flex:1;text-align:center;font-size:.98rem}
+    .mcal-toolbar button{min-height:40px;padding:7px 10px}
+    .mcal-section-title{display:flex;align-items:center;gap:8px;margin:14px 0 8px;font-size:.9rem;font-weight:800}
+    .mcal-section-title .badge{position:static;min-width:22px;text-align:center}
+    .mcal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+    .mcal-dow{text-align:center;color:var(--muted);font-size:.68rem;font-weight:800;padding:5px 0}
+    .mcal-cell{min-width:0;min-height:56px;padding:5px 2px;border:1px solid var(--border);border-radius:8px;background:var(--card);overflow:hidden;cursor:pointer;touch-action:manipulation;color:var(--text)}
+    .mcal-cell.is-out{visibility:hidden}
+    .mcal-cell.is-today{border-color:var(--primary)}
+    .mcal-cell.is-selected{background:var(--primary-soft);border:2px solid var(--primary);padding:4px 1px}
+    .mcal-day-num{text-align:center;font-size:.72rem;font-weight:800;margin-bottom:3px}
+    .mcal-dot{display:block;height:5px;border-radius:5px;margin:2px auto;width:70%;background:var(--primary)}
+    .mcal-dot.is-urgent{background:var(--danger)} .mcal-dot.is-soon{background:var(--warn)}
+    .mcal-more{display:block;text-align:center;color:var(--muted);font-size:.58rem}
+    .mcal-detail{margin-top:10px;padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--card)}
+    .mcal-detail-title{font-weight:800;margin-bottom:8px}
+    .mcal-detail-row{padding:9px 0;border-top:1px solid var(--border);font-size:.82rem;line-height:1.45}
+    @media(max-width:380px){.mcal-cell{min-height:49px}.mcal-day-num{font-size:.68rem}}
   </style>
 </head>
 <body>
@@ -1403,6 +1423,20 @@
     </div>
   </section>
 
+  <section id="view-calendario" class="view">
+    <div class="mcal-toolbar">
+      <button type="button" class="ghost" onclick="mobileCalShift(-1)">‹ Prec.</button>
+      <strong id="mobileCalMonth"></strong>
+      <button type="button" class="ghost" onclick="mobileCalShift(1)">Succ. ›</button>
+      <button type="button" onclick="mobileCalToday()">Oggi</button>
+    </div>
+    <div class="mcal-section-title">📝 Note Clienti <span class="badge" id="mobileCalNoteCount">0</span></div>
+    <div id="mobileCalNoteGrid" class="mcal-grid"></div>
+    <div id="mobileCalNoteDetail" class="mcal-detail" hidden></div>
+    <div class="mcal-section-title">📋 Pre-pianificazione <span class="badge" id="mobileCalPrepCount">0</span></div>
+    <div id="mobileCalPrepGrid" class="mcal-grid"></div>
+    <div id="mobileCalPrepDetail" class="mcal-detail" hidden></div>
+  </section>
   <nav class="tabbar" aria-label="Navigazione">
     <button type="button" class="tab active" data-view="home" onclick="go('home')"><span class="ico">📊</span>Home</button>
     <button type="button" class="tab" data-view="note" onclick="go('note')"><span class="ico">📝</span>Note</button>
@@ -1499,6 +1533,7 @@
       <div class="sheet-handle"></div>
       <div class="sheet-title">Altre sezioni</div>
       <div class="more-grid">
+        <button type="button" class="more-item" onclick="goFromMore('calendario')"><span>📅</span><span>Calendario</span></button>
         <button type="button" class="more-item" onclick="goFromMore('percorso')"><span>🗺️</span><span>Percorso</span></button>
         <button type="button" class="more-item" onclick="goFromMore('standby')"><span>⏸️</span><span>Stand-by</span></button>
         <button type="button" class="more-item" onclick="goFromMore('installati')"><span>✅</span><span>Installati</span></button>
@@ -1977,11 +2012,8 @@
       }
 
       function softToastCloud() {
-        var now = Date.now();
-        // al massimo 1 avviso discreto ogni 3 minuti
-        if (now - _lastBgToast < 180000) return;
-        _lastBgToast = now;
-        try { toast('Aggiornato in background'); } catch (e) {}
+        // Aggiornamenti cloud in background silenziosi: nessun toast visibile.
+        return;
       }
 
       function applyCloudInBackground(data) {
@@ -2082,7 +2114,8 @@
         consigli: 'view-consigli',
         standby: 'view-standby',
         installati: 'view-installati',
-        ordini: 'view-ordini'
+        ordini: 'view-ordini',
+        calendario: 'view-calendario'
       };
       const id = map[view] || 'view-home';
       const panel = document.getElementById(id);
@@ -2103,7 +2136,7 @@
       const titles = {
         home: 'Home', note: 'Note clienti', prep: 'Pre-pianificazione',
         consigli: 'Consigli', standby: 'Stand-by', installati: 'Installati', ordini: 'Ordini'
-      , percorso: 'Percorso'};
+      , percorso: 'Percorso', calendario: 'Calendario'};
       document.getElementById('topTitle').innerHTML = (titles[view] || 'App') +
         ' <span class="brand-dot" aria-hidden="true"><i class="r"></i><i class="g"></i><i class="b"></i></span>';
       renderAll();
@@ -3525,6 +3558,60 @@
       }).join('');
     }
 
+
+    var mobileCalDate = new Date(), mobileCalSelectedNote = null, mobileCalSelectedPrep = null;
+    function mobileCalIso(v){
+      var s=String(v||'').trim(); if(/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+      var p=s.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})$/); if(!p)return '';
+      return (p[3].length===2?'20'+p[3]:p[3])+'-'+String(p[2]).padStart(2,'0')+'-'+String(p[1]).padStart(2,'0');
+    }
+    function mobileCalIsPrep(c){return !!(c&&(c.inPrep===true||c.inPrep==='true'||c.inPrep===1));}
+    function mobileCalMap(prep){
+      var map={}; E.getClients().forEach(function(c){
+        if(!c||c.installato||mobileCalIsPrep(c)!==prep)return;
+        var date=prep?mobileCalIso(c.scadenza):mobileCalIso(c.data||c.dataInstallazione||c.data_installazione);
+        if(date)(map[date]=map[date]||[]).push(c);
+      }); return map;
+    }
+    function mobileCalEsc(v){return String(v||'').replace(/[&<>"]/g,function(ch){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch];});}
+    function mobileCalGrid(map,selected,type){
+      var y=mobileCalDate.getFullYear(),mo=mobileCalDate.getMonth(),first=new Date(y,mo,1),off=(first.getDay()+6)%7,total=new Date(y,mo+1,0).getDate();
+      var html=['Lun','Mar','Mer','Gio','Ven','Sab','Dom'].map(function(x){return '<div class="mcal-dow">'+x+'</div>';}).join('');
+      var now=new Date(),today=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
+      for(var i=0;i<off;i++)html+='<div class="mcal-cell is-out"></div>';
+      for(var day=1;day<=total;day++){
+        var iso=y+'-'+String(mo+1).padStart(2,'0')+'-'+String(day).padStart(2,'0'),items=map[iso]||[],cls='mcal-cell'+(iso===today?' is-today':'')+(iso===selected?' is-selected':'');
+        var diff=Math.round((new Date(iso+'T12:00:00')-new Date(today+'T12:00:00'))/86400000);
+        var dots=items.slice(0,3).map(function(){return '<i class="mcal-dot'+(diff<=2?' is-urgent':diff<=7?' is-soon':'')+'"></i>';}).join('');
+        html+='<button type="button" class="'+cls+'" onclick="mobileCalSelect(\''+iso+'\',\''+type+'\')"><div class="mcal-day-num">'+day+(items.length?' · '+items.length:'')+'</div>'+dots+(items.length>3?'<span class="mcal-more">+'+(items.length-3)+'</span>':'')+'</button>';
+      }return html;
+    }
+    function mobileCalDetail(map,iso,title){
+      var list=map[iso]||[],html='<div class="mcal-detail-title">'+title+' · '+iso+'</div>';
+      if(!list.length)return html+'Nessun cliente in questo giorno.';
+      return html+list.map(function(c){
+        var models=(c.modelli||[]).map(function(x){return (x.nome||'')+(x.qta>1?' ×'+x.qta:'');}).join(', ')||'—';
+        return '<div class="mcal-detail-row"><strong>'+mobileCalEsc(c.nome)+'</strong><br>📍 '+mobileCalEsc(c.localita||'—')+(c.provincia?' ('+mobileCalEsc(c.provincia)+')':'')+'<br>📦 '+mobileCalEsc(models)+(c.montaggio?' · 🔧 '+mobileCalEsc(c.montaggio):'')+'</div>';
+      }).join('');
+    }
+    function renderMobileCalendar(){
+      var months=['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno','Luglio','Agosto','Settembre','Ottobre','Novembre','Dicembre'];
+      document.getElementById('mobileCalMonth').textContent=months[mobileCalDate.getMonth()]+' '+mobileCalDate.getFullYear();
+      var note=mobileCalMap(false),prep=mobileCalMap(true);
+      var count=function(map){return Object.keys(map).reduce(function(n,k){return n+map[k].length;},0);};
+      document.getElementById('mobileCalNoteCount').textContent=count(note);
+      document.getElementById('mobileCalPrepCount').textContent=count(prep);
+      document.getElementById('mobileCalNoteGrid').innerHTML=mobileCalGrid(note,mobileCalSelectedNote,'note');
+      document.getElementById('mobileCalPrepGrid').innerHTML=mobileCalGrid(prep,mobileCalSelectedPrep,'prep');
+      var nd=document.getElementById('mobileCalNoteDetail'),pd=document.getElementById('mobileCalPrepDetail');
+      nd.hidden=!mobileCalSelectedNote;pd.hidden=!mobileCalSelectedPrep;
+      nd.innerHTML=mobileCalSelectedNote?mobileCalDetail(note,mobileCalSelectedNote,'📝 Note Clienti'):'';
+      pd.innerHTML=mobileCalSelectedPrep?mobileCalDetail(prep,mobileCalSelectedPrep,'📋 Pre-pianificazione'):'';
+    }
+    function mobileCalShift(delta){mobileCalDate.setMonth(mobileCalDate.getMonth()+delta);renderMobileCalendar();}
+    function mobileCalToday(){mobileCalDate=new Date();var n=mobileCalDate,iso=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0');mobileCalSelectedNote=iso;mobileCalSelectedPrep=iso;renderMobileCalendar();}
+    function mobileCalSelect(iso,type){if(type==='prep')mobileCalSelectedPrep=iso;else mobileCalSelectedNote=iso;renderMobileCalendar();}
+
     function renderAll() {
       renderHome();
       if (currentView === 'note') renderNote();
@@ -3534,6 +3621,7 @@
       if (currentView === 'installati') renderInstallati();
       if (currentView === 'ordini') renderOrdini();
       if (currentView === 'percorso') renderPercorso();
+      if (currentView === 'calendario') renderMobileCalendar();
     }
 
     function openClient(id) {
