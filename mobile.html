@@ -373,7 +373,7 @@
     .tabbar {
       position: fixed;
       left: 0; right: 0; bottom: 0;
-      z-index: 1000;
+      z-index: 150;
       display: flex;
       min-height: calc(60px + var(--safe-b));
       background: rgba(255,255,255,0.97);
@@ -1269,6 +1269,38 @@
     .mcal-detail-title{font-weight:800;margin-bottom:8px}
     .mcal-detail-row{padding:9px 0;border-top:1px solid var(--border);font-size:.82rem;line-height:1.45}
     @media(max-width:380px){.mcal-cell{min-height:49px}.mcal-day-num{font-size:.68rem}}
+    #moreSheet .sheet-bg{backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+    #moreSheet .sheet-panel{max-height:92dvh;padding:4px 18px 0;border-radius:26px 26px 0 0}
+    #moreSheet header{display:flex;align-items:center;justify-content:space-between;font-size:21px;font-weight:800;margin-bottom:12px}
+    #moreSheet header button{border:0;background:var(--detail-bg);border-radius:50%;width:44px;height:44px;font-size:25px;color:var(--text)}
+    .more-scroll{overflow:auto;overscroll-behavior:contain;padding-bottom:calc(18px + var(--safe-b))}
+    .tiles{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+    #moreSheet .more-item{grid-column:span 2;background:var(--detail-bg);color:var(--text);font-size:13px;gap:9px;min-width:0;padding:4px}
+    #moreSheet .tiles button:nth-child(-n+2){grid-column:span 3;background:var(--primary-soft);border-color:transparent;color:var(--primary-dark);min-height:84px;font-size:15px}
+    #moreSheet svg{color:var(--primary)}
+    #moreSheet h4{margin:20px 0 9px;color:var(--muted);font-size:13px}
+    .tools{border:1px solid var(--border);border-radius:16px;overflow:hidden}
+    #moreSheet .tools button{background:var(--card);border:none;flex-direction:row;justify-content:flex-start;width:100%;min-height:50px;padding:0 14px;border-radius:0;font-size:14px;gap:13px}
+    #moreSheet .tools button+button{border-top:1px solid var(--border)}
+    .tools button:after,.visit:after{content:'›';margin-left:auto;font-size:20px;color:var(--muted)}
+    #tour{background:var(--card);border-radius:19px;border:1px solid var(--border);overflow:hidden}
+    #tour header{background:linear-gradient(115deg,#701640,#ad245a);padding:17px;color:white}
+    #tour small{font-size:10px;font-weight:700;letter-spacing:1px}
+    #tour h2{margin:5px 0 15px;font-size:23px}
+    .criteria{display:flex;gap:10px}
+    .criteria label{flex:1;font-size:12px;font-weight:600}
+    #tour select{display:block;width:100%;margin-top:5px;padding:0 8px;height:44px;border-radius:10px;background:var(--card);color:var(--text);border:0;font-size:16px}
+    #advice{padding:15px;font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+    #advice p{margin:6px 0 12px;color:var(--muted);font-size:13px}
+    .visit{display:flex;align-items:center;border:0;border-top:1px solid var(--border);color:inherit;text-align:left;background:transparent;width:100%;padding:12px 0;gap:10px;font:inherit}
+    .visit b{border-radius:50%;flex:none;width:30px;text-align:center;line-height:30px;background:var(--primary-soft);color:var(--primary)}
+    .visit span{display:grid;min-width:0;font-size:13px;color:var(--muted)}
+    .visit strong{font-size:15px;color:var(--text)}
+    .visit em{font-style:normal;color:var(--primary-dark);font-weight:600}
+    .visit .late{color:var(--danger)}
+    #advice summary{padding:12px 0;font-weight:700;cursor:pointer}
+    #advice .late{color:var(--danger)}
+    #advice a{display:block;text-align:center;background:var(--primary-soft);color:var(--primary-dark);padding:13px;border-radius:12px;font-weight:bold;text-decoration:none}
   </style>
 </head>
 <body>
@@ -1370,7 +1402,12 @@
 
   <!-- CONSIGLI -->
   <section id="view-consigli" class="view">
-    <div class="section-label">Consegna diretta (senza tecnico zona)</div>
+    <article id="tour">
+      <header><small>DA CASAMASSIMA · PRE-PIANIFICAZIONE</small><h2>Giro consigliato</h2>
+      <div class="criteria"><label>Raggio<select id="radius" onchange="renderConsigli()"><option value="0">Auto</option><option>10 km</option><option>20 km</option><option>40 km</option><option>80 km</option></select></label>
+      <label>Max clienti<select id="limit" onchange="renderConsigli()"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option></select></label></div></header>
+      <div id="advice" aria-live="polite"></div></article>
+    <div class="section-label">Consegne dirette per scadenza</div>
     <div id="consigliDiretti"></div>
     <div class="section-label">Da spedire a tecnici / Stand-by</div>
     <div id="consigliSped"></div>
@@ -1529,28 +1566,19 @@
   <!-- More sheet -->
   <div class="sheet" id="moreSheet">
     <div class="sheet-bg" onclick="closeMore()"></div>
-    <div class="sheet-panel">
+    <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="Altro">
       <div class="sheet-handle"></div>
-      <div class="sheet-title">Altre sezioni</div>
-      <div class="more-grid">
-        <button type="button" class="more-item" onclick="goFromMore('calendario')"><span>📅</span><span>Calendario</span></button>
-        <button type="button" class="more-item" onclick="goFromMore('percorso')"><span>🗺️</span><span>Percorso</span></button>
-        <button type="button" class="more-item" onclick="goFromMore('standby')"><span>⏸️</span><span>Stand-by</span></button>
-        <button type="button" class="more-item" onclick="goFromMore('installati')"><span>✅</span><span>Installati</span></button>
-        <button type="button" class="more-item" onclick="goFromMore('ordini')"><span>📦</span><span>Ordini</span></button>
-        <button type="button" class="more-item" onclick="exportBackupMobile()"><span>💾</span><span>Esporta JSON</span></button>
-        <button type="button" class="more-item" onclick="openImportSheet()"><span>📂</span><span>Importa JSON</span></button>
-        <button type="button" class="more-item" onclick="openSupabaseSheet()"><span>☁️</span><span>Cloud Supabase</span></button>
-        <button type="button" class="more-item" onclick="location.href='index.html?desktop=1'"><span>🖥️</span><span>Desktop</span></button>
-      </div>
-      <p style="font-size:0.72rem;color:#94a3b8;text-align:center;margin:0 0 10px;">Backup dal PC → Importa JSON. Su Android usa «File» o «Incolla testo».</p>
-      <div class="sheet-actions">
-        <button type="button" class="ghost" onclick="closeMore()">Chiudi</button>
-      </div>
-    </div>
-  </div>
-
-
+      <header>Altre sezioni<button aria-label="Chiudi" onclick="closeMore()">×</button></header>
+      <div class="more-scroll"><div class="tiles"><button class="more-item" onclick="goFromMore('calendario')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v16H4z M4 10h16 M8 3v4 M16 3v4 M8 14h2 M14 14h2 M8 17h2"/></svg>Calendario</button>
+<button class="more-item" onclick="goFromMore('percorso')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0 M7 6h9a3 3 0 0 1 0 6H8a3 3 0 0 0 0 6h9 M21 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0"/></svg>Percorso</button>
+<button class="more-item" onclick="goFromMore('standby')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M9 9v6 M15 9v6"/></svg>Stand-by</button>
+<button class="more-item" onclick="goFromMore('installati')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9 M8 11l4 4 9-11"/></svg>Installati</button>
+<button class="more-item" onclick="goFromMore('ordini')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-5 9 5v10l-9 5-9-5z M3 7l9 5 9-5 M12 12v10 M8 4l9 5"/></svg>Ordini</button>
+</div><h4>Dati e strumenti</h4><div class="tools"><button class="more-item" onclick="exportBackupMobile()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15v6h16v-6 M12 3v13 M7 11l5 5 5-5"/></svg>Esporta JSON</button>
+<button class="more-item" onclick="openImportSheet()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15v6h16v-6 M12 16V3 M7 8l5-5 5 5"/></svg>Importa JSON</button>
+<button class="more-item" onclick="openSupabaseSheet()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 19a5 5 0 0 1 0-10 7 7 0 0 1 13 2 4 4 0 0 1 0 8z"/></svg>Cloud Supabase</button>
+<button class="more-item" onclick="location.href='index.html?desktop=1'"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h20v13H2z M12 17v4 M8 21h8"/></svg>Versione desktop</button>
+</div></div></div></div>
   <!-- Import backup (Android-friendly) -->
   <div class="sheet" id="importSheet">
     <div class="sheet-bg" onclick="closeImportSheet()"></div>
@@ -2148,8 +2176,9 @@
       go(view);
     }
 
-    function openMore() { document.getElementById('moreSheet').classList.add('open'); }
-    function closeMore() { document.getElementById('moreSheet').classList.remove('open'); }
+    document.addEventListener('keydown',e=>{if(e.key==='Escape' && document.querySelector('#moreSheet.open')) closeMore()});
+    function openMore() { document.body.style.overflow='hidden'; document.getElementById('moreSheet').classList.add('open'); }
+    function closeMore() { document.body.style.overflow=''; document.getElementById('moreSheet').classList.remove('open'); }
 
     function onSearch(openFirst) {
       searchQ = document.getElementById('globalSearch').value || '';
@@ -3525,16 +3554,120 @@
       document.getElementById('prepList').innerHTML = renderCardList(list, 'Nessun cliente in Prep');
     }
 
-    function renderConsigli() {
-      const prep = E.getBySection('prep');
-      const standby = E.getBySection('standby');
-      // semplificato: diretti = senza spedizione impostata; sped = con indizio tecnico nel nome zona o standby
-      const diretti = prep.filter(function (c) { return !(c.spedizione || '').trim(); });
-      const sped = prep.filter(function (c) { return !!(c.spedizione || '').trim(); }).concat(standby);
-      document.getElementById('consigliDiretti').innerHTML = renderCardList(diretti, 'Nessun percorso diretto');
-      document.getElementById('consigliSped').innerHTML = renderCardList(sped, 'Nessuna spedizione / stand-by');
+    const townPoints={"casamassima":[40.9569,16.9186],"bari":[41.1177,16.8719],"bari citta":[41.1177,16.8719],"modugno":[41.085,16.78],"bitonto":[41.108,16.691],"bitritto":[41.044,16.825],"valenzano":[41.045,16.885],"capurso":[41.046,16.922],"cellamare":[41.018,16.929],"adelfia":[41.002,16.872],"sannicandro di bari":[41,16.797],"sannicandro":[41,16.797],"palo del colle":[41.055,16.705],"grumo appula":[41.015,16.708],"toritto":[40.998,16.68],"cassano delle murge":[40.891,16.768],"cassano murge":[40.891,16.768],"acquaviva delle fonti":[40.897,16.843],"acquaviva":[40.897,16.843],"sammichele di bari":[40.894,16.949],"sammichele":[40.894,16.949],"turi":[40.917,17.02],"conversano":[40.968,17.113],"rutigliano":[41.01,17.006],"noicattaro":[41.034,16.99],"mola di bari":[41.06,17.088],"mola":[41.06,17.088],"polignano a mare":[40.996,17.22],"polignano":[40.996,17.22],"monopoli":[40.9497,17.2975],"gioia del colle":[40.799,16.923],"gioia":[40.799,16.923],"santeramo in colle":[40.793,16.755],"santeramo":[40.793,16.755],"altamura":[40.8267,16.5494],"gravina in puglia":[40.819,16.425],"gravina":[40.819,16.425],"poggiorsini":[40.917,16.323],"spinazzola":[41.001,16.09],"minervino murge":[41.084,16.078],"ruvo di puglia":[41.114,16.487],"ruvo":[41.114,16.487],"corato":[41.151,16.411],"terlizzi":[41.13,16.545],"molfetta":[41.2,16.599],"giovinazzo":[41.185,16.507],"trani":[41.277,16.417],"biscieglie":[41.243,16.505],"andria":[41.2316,16.295],"barletta":[41.3193,16.2839],"canosa di puglia":[41.223,16.066],"canosa":[41.223,16.066],"cerignola":[41.265,15.9],"trinitapoli":[41.356,16.089],"san ferdinando di puglia":[41.303,16.07],"margherita di savoia":[41.372,16.154],"zapponeta":[41.457,15.958],"manfredonia":[41.63,15.91],"monte santangelo":[41.707,15.966],"monte sant angelo":[41.707,15.966],"san giovanni rotondo":[41.706,15.729],"san marco in lamis":[41.712,15.635],"san nicandro garganico":[41.838,15.569],"vieste":[41.882,16.178],"peschici":[41.946,16.014],"rodi garganico":[41.928,15.884],"ischitella":[41.904,15.899],"vico del gargano":[41.898,15.956],"carpino":[41.829,15.859],"cagnano varano":[41.828,15.773],"aprica":[41.786,15.558],"lesina":[41.862,15.353],"pescara":[42.4618,14.2161],"foggia":[41.4622,15.5446],"lucera":[41.508,15.339],"san severo":[41.691,15.379],"torremaggiore":[41.689,15.295],"san paolo di civitate":[41.739,15.26],"serracapriola":[41.81,15.16],"chieti":[42.3512,14.167],"orteona":[42.356,14.404],"vico":[41.898,15.956],"ascoli satriano":[41.206,15.564],"candela":[41.136,15.523],"deliceto":[41.217,15.385],"bovino":[41.25,15.342],"accadia":[41.158,15.331],"troia":[41.454,15.31],"orton a marina":[42.356,14.404],"stornara":[41.29,15.77],"stornarella":[41.257,15.73],"orta nova":[41.33,15.71],"carapelle":[41.365,15.692],"ordona":[41.316,15.63],"ascoli":[41.19,15.56],"taranto":[40.4644,17.247],"massafra":[40.59,17.117],"statte":[40.565,17.2],"crispiano":[40.607,17.23],"martina franca":[40.704,17.335],"martina":[40.704,17.335],"locorotondo":[40.757,17.327],"cisternino":[40.743,17.428],"cistenino":[40.743,17.428],"alberobello":[40.7864,17.237],"noci":[40.793,17.127],"putignano":[40.849,17.122],"castellana grotte":[40.886,17.166],"castellana":[40.886,17.166],"mottola":[40.634,17.037],"castellaneta":[40.628,16.937],"palagiano":[40.579,17.039],"palagianello":[40.611,16.978],"ginosa":[40.577,16.757],"laterza":[40.63,16.8],"grottaglie":[40.537,17.434],"san giorgio ionico":[40.472,17.378],"carosino":[40.465,17.4],"monteparano":[40.442,17.415],"rocafortata":[40.43,17.39],"fragagnano":[40.43,17.475],"lizzano":[40.392,17.448],"pulsano":[40.382,17.455],"leporeano":[40.382,17.334],"manduria":[40.402,17.637],"sava":[40.402,17.559],"maruggio":[40.322,17.57],"avetrana":[40.344,17.73],"torricella":[40.355,17.498],"brindisi":[40.6327,17.9418],"fasano":[40.835,17.36],"ostuni":[40.729,17.576],"carovigno":[40.708,17.657],"san vito dei normanni":[40.658,17.707],"san vito":[40.658,17.707],"mesagne":[40.559,17.808],"latiano":[40.535,17.72],"francavilla fontana":[40.531,17.586],"francavilla":[40.531,17.586],"oria":[40.499,17.643],"torchiarolo":[40.485,18.052],"san pietro vernotico":[40.49,18],"cellino san marco":[40.471,17.963],"san pancrazio salentino":[40.419,17.809],"san donaci":[40.45,17.922],"erchie":[40.437,17.736],"villa castelli":[40.584,17.474],"ceglie messapica":[40.646,17.517],"ceglie":[40.646,17.517],"lecce":[40.3516,18.175],"cavallino":[40.31,18.202],"lizzanello":[40.305,18.223],"caprarica di lecce":[40.261,18.246],"calimera":[40.25,18.279],"martano":[40.203,18.303],"martignano":[40.238,18.256],"zollino":[40.207,18.247],"soleto":[40.188,18.207],"sternatia":[40.23,18.228],"galatina":[40.174,18.169],"cutrofiano":[40.127,18.202],"sogliano cavour":[40.149,18.196],"corigliano d otranto":[40.159,18.256],"corigliano":[40.159,18.256],"maglie":[40.118,18.298],"muro leccese":[40.102,18.337],"sanarica":[40.089,18.348],"giurdignano":[40.093,18.43],"otranto":[40.148,18.486],"ugiugliano":[40.031,18.432],"castrignano del capo":[39.833,18.351],"gagliano del capo":[39.846,18.37],"alberona":[41.433,15.123],"presicce":[39.848,18.264],"presicce-acquarica":[39.848,18.264],"acquarica del capo":[39.91,18.245],"tiggiano":[39.905,18.365],"corsano":[39.889,18.367],"specchia":[39.939,18.297],"tricase":[39.931,18.355],"miggiano":[39.962,18.312],"montesano salentino":[39.976,18.321],"diso":[40.01,18.392],"castro":[40.007,18.427],"santa cesarea terme":[40.036,18.456],"porto badisco":[40.078,18.48],"santa maria di leuca":[39.801,18.357],"leuca":[39.801,18.357],"castrignano de greci":[40.197,18.297],"melpignano":[40.158,18.291],"casarano":[40.012,18.161],"matino":[40.032,18.136],"parabita":[40.052,18.128],"taviano":[39.982,18.087],"racale":[39.971,18.094],"ugento":[39.927,18.162],"alliste":[39.949,18.089],"felline":[39.936,18.118],"gallipoli":[40.0559,17.992],"aletrano":[40.016,18.06],"nardo":[40.179,18.031],"nardò":[40.179,18.031],"galatone":[40.144,18.071],"secli":[40.123,18.096],"neviano":[40.108,18.115],"aradeo":[40.132,18.134],"squinzano":[40.434,18.042],"trepuzzi":[40.405,18.076],"surbo":[40.397,18.134],"novoli":[40.378,18.058],"campi salentina":[40.4,18.022],"veglie":[40.334,17.967],"leverano":[40.289,18],"copertino":[40.271,18.051],"lequile":[40.306,18.14],"san cesario di lecce":[40.303,18.16],"san donato di lecce":[40.268,18.184],"monteroni di lecce":[40.333,18.099],"arlea":[40.27,18.14],"porto cesareo":[40.263,17.898],"nardo marina":[40.16,17.98],"matera":[40.6664,16.6043],"potenza":[40.6395,15.805],"melfi":[40.997,15.653],"rionero in vulture":[40.923,15.671],"venosa":[40.962,15.815],"lavello":[41.048,15.79],"policoro":[40.214,16.672],"pisticci":[40.391,16.546],"bernalda":[40.413,16.689],"scanzano jonico":[40.25,16.698],"tursi":[40.247,16.47],"ferrandina":[40.502,16.454],"grassano":[40.634,16.282],"tricarico":[40.616,16.148],"irsina":[40.75,16.24],"montescaglioso":[40.555,16.665],"napoli":[40.8518,14.2681],"salerno":[40.6824,14.7681],"caserta":[41.0732,14.324],"avellino":[40.9146,14.7907],"benevento":[41.1297,14.7826],"torre del greco":[40.784,14.395],"pozzuoli":[40.832,14.125],"castellammare di stabia":[40.694,14.48],"sorrento":[40.626,14.376],"pompei":[40.751,14.5],"ercolano":[40.807,14.353],"portici":[40.816,14.341],"afragola":[40.926,14.31],"giugliano in campania":[40.928,14.195],"marcianise":[41.032,14.298],"acerra":[40.945,14.373],"nolano":[40.922,14.528],"nola":[40.922,14.528],"pagani":[40.752,14.614],"nocera inferiore":[40.745,14.603],"cava de tirreni":[40.701,14.706],"battipaglia":[40.609,14.983],"eboli":[40.619,15.058],"sapri":[40.075,15.629],"vallo della lucania":[40.23,15.266],"agropoli":[40.347,14.996],"capaccio":[40.45,15.08],"paestum":[40.422,15.006],"cosenza":[39.2985,16.2537],"catanzaro":[38.91,16.587],"reggio calabria":[38.1113,15.6473],"reggio di calabria":[38.1113,15.6473],"crotone":[39.0809,17.1271],"vibona":[38.676,16.101],"vibo valentia":[38.6759,16.1],"lamezia terme":[38.966,16.309],"rossano":[39.575,16.633],"corigliano calabro":[39.596,16.518],"castrovillari":[39.819,16.213],"scalea":[39.815,15.794],"praia a mare":[39.9,15.779],"tropea":[38.676,15.897],"gioia tauro":[38.424,15.899],"palmi":[38.359,15.849],"siderno":[38.27,16.302],"locri":[38.236,16.262],"palermo":[38.1157,13.3615],"catania":[37.5079,15.083],"messina":[38.1938,15.554],"siracusa":[37.0755,15.2866],"trapani":[38.0173,12.5365],"marsala":[37.798,12.436],"agrigento":[37.3111,13.5765],"caltanissetta":[37.4901,14.0629],"enna":[37.5675,14.2794],"ragusa":[36.9269,14.7255],"modica":[36.859,14.761],"noto":[36.891,15.071],"gela":[37.066,14.25],"vittoria":[36.952,14.53],"acireale":[37.612,15.166],"paterno":[37.567,14.902],"misterbianco":[37.518,15.007],"bagheria":[38.079,13.508],"carini":[38.156,13.181],"monreale":[38.081,13.289],"termini imerese":[37.987,13.696],"cefalu":[38.039,14.023],"cefalù":[38.039,14.023],"roma":[41.9028,12.4964],"milano":[45.4642,9.19],"torino":[45.0703,7.6869],"firenze":[43.7696,11.2558],"bologna":[44.4949,11.3426],"genova":[44.4056,8.9463],"venezia":[45.4408,12.3155],"verona":[45.4384,10.9916],"padova":[45.4064,11.8768],"brescia":[45.5416,10.2118],"parma":[44.8015,10.3279],"modena":[44.6471,10.9252],"perugia":[43.1107,12.3908],"ancona":[43.6158,13.5189],"l aquila":[42.3498,13.3995],"laquila":[42.3498,13.3995],"campobasso":[41.561,14.659],"isernia":[41.5942,14.2307],"cagliari":[39.2238,9.1217],"sassari":[40.7259,8.5557],"olbia":[40.923,9.503],"nuoro":[40.321,9.3301],"oristano":[39.9062,8.5916],"trieste":[45.6495,13.7768],"udine":[46.071,13.2346],"trento":[46.0748,11.1217],"bolzano":[46.4983,11.3548],"aosta":[45.737,7.3206],"rimini":[44.0678,12.5695],"ravenna":[44.4184,12.2035],"ferrara":[44.8378,11.6196],"forli":[44.2227,12.0407],"forlì":[44.2227,12.0407],"pesaro":[43.9102,12.9133],"livorno":[43.5485,10.3106],"pisa":[43.7228,10.4017],"siena":[43.3188,11.3308],"arezzo":[43.4633,11.8796],"prato":[43.8777,11.1023],"pistoia":[43.9333,10.917],"lucca":[43.8429,10.5027],"la spezia":[44.1025,9.8241],"savona":[44.3091,8.4772],"imperia":[43.8881,8.027],"novara":[45.4469,8.6221],"alessandria":[44.9127,8.6153],"asti":[44.9009,8.2069],"cuneo":[44.3903,7.5482],"como":[45.8081,9.0852],"varese":[45.8206,8.825],"bergamo":[45.6983,9.6773],"cremona":[45.1333,10.0227],"mantova":[45.1564,10.7914],"piacenza":[45.0526,9.6926],"reggio emilia":[44.6989,10.6297],"reggio nell emilia":[44.6989,10.6297],"vicenza":[45.5455,11.5354],"treviso":[45.6669,12.243],"rovigo":[45.0705,11.7904],"belluno":[46.1425,12.2167],"pordenone":[45.9626,12.6605],"gorizia":[45.9411,13.621],"latina":[41.4676,12.9037],"frosinone":[41.6401,13.3506],"viterbo":[42.4207,12.1077],"rieti":[42.4048,12.8573],"terni":[42.5636,12.6427],"ascoli piceno":[42.8533,13.5765],"macerata":[43.3008,13.4534],"fermo":[43.1606,13.718],"teramo":[42.6589,13.7036],"lanciano":[42.231,14.39],"vasto":[42.112,14.71],"ortona":[42.356,14.404],"biella":[45.5628,8.0581],"bozen":[46.4983,11.3548],"grosseto":[42.7631,11.1124],"l'aquila":[42.3498,13.3995],"lecco":[45.8566,9.3977],"lodi":[45.3097,9.5037],"massa":[44.0354,10.1393],"monza":[45.5845,9.2744],"pavia":[45.1847,9.1582],"sondrio":[46.171,9.872],"sud sardegna":[39.309,8.985],"verbania":[45.9216,8.5516],"vercelli":[45.3202,8.4185],"alezio":[40.062,18.057],"andrano":[39.984,18.379],"bagnolo del salento":[40.15,18.352],"bisceglie":[41.243,16.505],"botrugno":[40.064,18.324],"melendugno":[40.238,18.337],"salve":[39.861,18.296],"abano terme":[45.359,11.79],"alba":[44.7,8.035],"assisi":[43.07,12.617],"bra":[44.697,7.851],"cesena":[44.139,12.243],"cinisello balsamo":[45.557,9.214],"desenzano del garda":[45.469,10.535],"faenza":[44.286,11.883],"fano":[43.844,13.017],"fiumicino":[41.768,12.236],"formia":[41.256,13.606],"gallarate":[45.66,8.793],"imola":[44.353,11.716],"jesolo":[45.533,12.641],"legnano":[45.598,8.917],"lido di jesolo":[45.509,12.643],"massa marittima":[43.05,10.888],"mazara del vallo":[37.654,12.588],"mirano":[45.494,12.108],"mondovi":[44.39,7.82],"montecatini terme":[43.883,10.771],"nettuno":[41.458,12.663],"ostia":[41.732,12.278],"peschiera del garda":[45.439,10.688],"riccione":[43.999,12.657],"rho":[45.532,9.039],"sanremo":[43.815,7.777],"san remo":[43.815,7.777],"sesto san giovanni":[45.534,9.235],"spoleto":[42.739,12.738],"taormina":[37.853,15.288],"tivoli":[41.963,12.797],"viareggio":[43.868,10.25],"vigevano":[45.314,8.854],"alba adriatica":[42.832,13.926],"albenga":[44.049,8.218],"alcamo":[37.977,12.965],"alghero":[40.558,8.319],"altavilla milicia":[38.038,13.55],"amalfi":[40.634,14.603],"anagni":[41.744,13.152],"andorno micca":[45.61,8.053],"angri":[40.738,14.569],"anzio":[41.452,12.622],"aprilia":[41.591,12.65],"ardea":[41.608,12.514],"arese":[45.552,9.078],"ariano irpino":[41.153,15.088],"arpaia":[41.03,14.552],"arzignano":[45.52,11.34],"asolo":[45.799,11.914],"atri":[42.579,13.999],"augusta":[37.23,15.221],"avola":[36.91,15.136],"bacoli":[40.8,14.08],"bagnara calabra":[38.288,15.808],"barano d ischia":[40.717,13.925],"barberino di mugello":[44,11.237],"bassano del grappa":[45.766,11.736],"bellaria igea marina":[44.14,12.47],"belpasso":[37.595,14.983],"bollate":[45.546,9.12],"borgomanero":[45.699,8.462],"bressanone":[46.715,11.656],"bronzolo":[46.403,11.32],"brugherio":[45.553,9.301],"buccinasco":[45.421,9.11],"busto arsizio":[45.611,8.849],"caivano":[40.956,14.308],"calenzano":[43.857,11.164],"camaiore":[43.939,10.302],"campi bisenzio":[43.825,11.133],"cantu":[45.741,9.128],"cantù":[45.741,9.128],"capaccio paestum":[40.45,15.08],"carbonia":[39.167,8.522],"carpi":[44.783,10.878],"carrara":[44.079,10.097],"casalecchio di reno":[44.476,11.277],"casalnuovo di napoli":[40.909,14.346],"cascina":[43.679,10.499],"casoria":[40.906,14.293],"castelfranco veneto":[45.672,11.928],"castelvetrano":[37.681,12.792],"castiglione delle stiviere":[45.39,10.489],"cave":[41.817,12.933],"cecina":[43.311,10.519],"cento":[44.727,11.288],"cervia":[44.262,12.348],"cerveteri":[41.998,12.091],"cesano maderno":[45.629,9.146],"chiari":[45.538,9.987],"chiavari":[44.317,9.324],"chieri":[45.013,7.822],"chioggia":[45.219,12.278],"chiusi":[43.016,11.948],"ciampino":[41.799,12.601],"cinisi":[38.161,13.108],"civitavecchia":[42.092,11.795],"collegno":[45.078,7.574],"comiso":[36.948,14.607],"conegliano":[45.887,12.297],"corciano":[43.129,12.287],"cormano":[45.542,9.168],"corridonia":[43.248,13.51],"desio":[45.62,9.208],"empoli":[43.719,10.946],"favara":[37.318,13.663],"fiano romano":[42.172,12.593],"fidenza":[44.865,10.061],"figline e incisa valdarno":[43.62,11.47],"florence":[43.7696,11.2558],"foligno":[42.956,12.703],"follonica":[42.924,10.764],"fondi":[41.358,13.431],"fonte nuova":[41.995,12.628],"fossano":[44.55,7.724],"francavilla al mare":[42.42,14.292],"frattamaggiore":[40.941,14.292],"gessate":[45.553,9.438],"giulianova":[42.754,13.956],"grado":[45.678,13.395],"grugliasco":[45.068,7.578],"guidonia montecelio":[41.99,12.726],"iglesias":[39.311,8.535],"ischia":[40.738,13.948],"ivrea":[45.467,7.875],"jesi":[43.521,13.244],"ladispoli":[41.954,12.076],"lainate":[45.572,9.027],"legnago":[45.193,11.303],"lentini":[37.286,15],"licata":[37.108,13.939],"limbiate":[45.556,9.128],"lugo":[44.421,11.91],"macomer":[40.263,8.775],"maddaloni":[41.034,14.383],"magenta":[45.464,8.883],"majano":[46.188,13.067],"marano di napoli":[40.897,14.188],"marina di carrara":[44.038,10.046],"marina di grosseto":[42.719,10.982],"marina di massa":[44.007,10.104],"matelica":[43.256,13.009],"melito di napoli":[40.919,14.231],"mentana":[42.035,12.644],"merano":[46.67,11.16],"mestre":[45.49,12.24],"moncalieri":[45,7.685],"montebelluna":[45.777,12.044],"montevarchi":[43.554,11.568],"muggia":[45.604,13.768],"mugnano di napoli":[40.91,14.206],"nichelino":[44.995,7.647],"novi ligure":[44.763,8.787],"olgiate comasco":[45.785,8.968],"oliveto citra":[40.69,15.233],"omegna":[45.879,8.408],"padula":[40.339,15.657],"partinico":[38.041,13.118],"pescia":[43.901,10.69],"piazza armerina":[37.385,14.367],"pinerolo":[44.885,7.33],"piombino":[42.925,10.525],"poggibonsi":[43.47,11.149],"pomezia":[41.669,12.502],"pomigliano d arco":[40.91,14.398],"pontedera":[43.663,10.633],"porcia":[45.963,12.611],"porto recanati":[43.436,13.662],"porto san giorgio":[43.181,13.795],"porto torres":[40.837,8.401],"portogruaro":[45.777,12.84],"qualiano":[40.923,14.148],"quartu sant elena":[39.241,9.184],"rapallo":[44.35,9.231],"rivoli":[45.07,7.52],"rome":[41.9028,12.4964],"rozzano":[45.383,9.156],"san benedetto del tronto":[42.949,13.884],"san dona di piave":[45.63,12.564],"san donà di piave":[45.63,12.564],"san giorgio a cremano":[40.833,14.334],"san giovanni in persiceto":[44.641,11.188],"san giuliano milanese":[45.394,9.291],"san giuliano terme":[43.763,10.441],"san lazzaro di savena":[44.471,11.414],"san miniato":[43.68,10.849],"sant antimo":[40.942,14.235],"santa maria capua vetere":[41.082,14.254],"sarno":[40.811,14.621],"sassuolo":[44.552,10.785],"schio":[45.712,11.358],"sciacca":[37.508,13.089],"scicli":[36.791,14.702],"scordia":[37.298,14.842],"senigallia":[43.713,13.223],"seriate":[45.683,9.715],"sesto fiorentino":[43.834,11.195],"settevignano":[41.871,12.403],"seveso":[45.644,9.143],"spinea":[45.493,12.161],"sulmona":[42.048,13.926],"terme":[38.132,15.215],"terzigno":[40.808,14.494],"torre annunziata":[40.757,14.452],"tortona":[44.894,8.864],"voghera":[44.992,9.009]};
+    const townKey=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+    const townIndex=new Map(Object.entries(townPoints).map(([k,v])=>[townKey(k),v]));
+    function locateVisit(c,cache){
+      const addr=String(c.localita||c.indirizzo||'').trim();
+      const saved=cache[(addr+'|'+(c.provincia||'')).trim().toLowerCase()];
+      for(const pt of [c,c.coords,addr && _geoCache[buildClientGeoQuery(c).toLowerCase()],saved]){
+        if(!pt||pt.approx) continue;
+        const lat=Number(pt.lat),lng=Number(pt.lng??pt.lon);
+        if(lat>35&&lat<48&&lng>6&&lng<20)return {lat,lng};
+      }
+      for(const part of [c.comune,c.paese,...addr.split(/[,;\n]/).reverse()]){
+        let s=townKey(part).replace(/^\d{5} /,'').replace(/ italia$/,'');
+        s=s.replace(/^.*\b\d{5} /,'').replace(/^(?:via|viale|piazza|corso|strada) .+? \d+[a-z]? /,'');
+        if(!s||/^(via|viale|corso|piazza|strada|vicolo) /.test(s))continue;
+        const key=[s,s.replace(/ [a-z]{2}$/,''),s.replace(/ \d{5}.*$/,'')].find(k=>townIndex.has(k));
+        if(key){const [lat,lng]=townIndex.get(key);return {lat,lng,town:key}}
+      }
+      return null;
     }
-
+    function visitDay(value){
+      const iso=mobileCalIso(value);
+      if(!iso)return Infinity;
+      const n=Date.parse(iso+'T00:00:00Z');
+      return Number.isFinite(n)&&new Date(n).toISOString().slice(0,10)===iso?n/86400000:Infinity;
+    }
+    // Regressione k-NN locale sul raggio osservato nelle giornate di installazione.
+    function learnRadius(seed,cache){
+      const groups=new Map();
+      for(const c of E.getBySection('installati')){
+        const day=visitDay(c.data||c.dataInstallazione||c.data_installazione);
+        if(!Number.isFinite(day)||day>Date.now()/86400000||String(c.spedizione||'').trim())continue;
+        const p=locateVisit(c,cache);
+        if(!p)continue;
+        const key=day+'|'+(c.tappa||'');
+        if(!groups.has(key))groups.set(key,[]);
+        groups.get(key).push(p);
+      }
+      const samples=[];
+      for(const pts of groups.values()){
+        if(pts.length<2)continue;
+        const center={lat:0,lng:0};
+        for(const p of pts){center.lat+=p.lat/pts.length;center.lng+=p.lng/pts.length}
+        const span=2*Math.max(...pts.map(p=>haversineKm(center,p)));
+        const d=haversineKm(seed,center);
+        if(span<=100&&d<=150)samples.push({d,span});
+      }
+      const near=samples.sort((a,b)=>a.d-b.d).slice(0,5);
+      if(near.length<3)return {radius:25,used:0};
+      const sum=f=>near.reduce((v,p)=>v+f(p)/(10+p.d),0);
+      return {radius:Math.max(10,Math.min(60,Math.round(sum(p=>p.span)/sum(()=>1)))),used:near.length};
+    }
+    function renderConsigli(){
+      const now=new Date(),today=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/86400000;
+      let cache={};
+      try{cache=JSON.parse(localStorage.getItem('note_clienti_geo_cache'))||{}}catch{}
+      const prep=E.getBySection('prep').slice().sort((a,b)=>visitDay(a.scadenza)-visitDay(b.scadenza));
+      const shipping=c=>!!String(c.spedizione||'').trim();
+      const rows=prep.filter(c=>!shipping(c)).map(c=>({c,p:locateVisit(c,cache),days:visitDay(c.scadenza)-today}));
+      const distance=(a,b)=>haversineKm(a.p,b.p);
+      const base={p:PERC_CASA};
+      const known=rows.filter(x=>x.p).sort((a,b)=>a.days-b.days||distance(base,a)-distance(base,b));
+      const seed=known[0],route=seed?[seed]:[];
+      const max=Number(document.getElementById('limit').value);
+      const manual=parseInt(document.getElementById('radius').value,10);
+      const model=seed&&!manual?learnRadius(seed.p,cache):{radius:manual,used:0};
+      const r=model.radius;
+      // Inserimento a costo minimo con priorità alle scadenze e vincolo di raggio.
+      const pool=known.slice(1).filter(x=>distance(seed,x)<=r);
+      while(route.length<max&&pool.length){
+        let best=null;
+        pool.forEach((x,j)=>{
+          for(let i=1;i<=route.length;i++){
+            const a=route[i-1],b=route[i];
+            if(distance(a,x)>r||(b&&distance(x,b)>r))continue;
+            const extra=distance(a,x)+(b?distance(x,b)-distance(a,b):0);
+            const band=x.days<=0?0:x.days<=3?1:x.days<=7?2:x.days<Infinity?3:4;
+            const score=band*4+extra/r+Math.max(-10,Math.min(14,x.days))*.06;
+            if(!best||score<best.score)best={score,i,j};
+          }
+        });
+        if(!best)break;
+        route.splice(best.i,0,...pool.splice(best.j,1));
+      }
+      const due=x=>x.days===Infinity?'Scadenza da verificare':(x.days===0?'Scade oggi':x.days===1?'Scade domani':x.days<0?'Scaduto da '+(-x.days)+(x.days===-1?' giorno':' giorni'):'Tra '+x.days+' giorni')+' · '+esc(x.c.scadenza);
+      const km=n=>n<.05?'stessa posizione stimata':n.toLocaleString('it-IT',{maximumFractionDigits:1})+' km';
+      const card=(x,n,why)=>`<button class="visit" data-client="${rows.indexOf(x)}"><b>${n}</b><span><strong>${esc(x.c.nome||'Cliente')}</strong>${esc(x.c.localita||x.c.indirizzo||x.c.comune||x.c.paese||'Località mancante')} ${esc(x.c.provincia)}<em class="${x.days<=2?'late':''}">${due(x)}</em>${why}</span></button>`;
+      let html='';
+      const urgent=rows.filter(x=>!route.includes(x)&&x.days<=3);
+      if(urgent.length)html+=`<details><summary class="late">Fuori giro · ${urgent.length} urgenti entro 3 giorni o scaduti</summary>${urgent.map(x=>card(x,'!',!x.p?'Verifica la località':distance(seed,x)>r?'Oltre il raggio · '+km(distance(seed,x))+' dalla prima tappa':'Limite di tappe raggiunto')).join('')}</details>`;
+      if(seed){
+        let total=0;
+        const stops=route.map((x,i)=>{
+          const leg=distance(route[i-1]||base,x);total+=leg;
+          return card(x,i+1,(i?'Dalla tappa precedente':x.days===Infinity?'Più vicino alla partenza':'Prima scadenza localizzata')+' · '+km(leg)+(x.p.town?' · centro di '+esc(x.p.town.replace(/(^| )\w/g,t=>t.toUpperCase())):''));
+        }).join('');
+        html+=`<strong>${route.length} ${route.length===1?'cliente':'clienti'} · ${km(total)}</strong><p>In linea d’aria, senza ritorno. Raggio di ${r} km dalla prima tappa${manual?' scelto da te':model.used?' stimato su '+model.used+' giri simili':' predefinito finché non ci sono 3 giri simili nello storico'}.</p>${stops}`;
+        const addr=x=>[x.c.localita||x.c.indirizzo||x.c.comune||x.c.paese,x.c.provincia].some(Boolean)?[x.c.localita||x.c.indirizzo,x.c.comune||x.c.paese,x.c.provincia,'Italia'].filter(Boolean).join(', '):x.p.lat+','+x.p.lng;
+        for(let start=0;start<route.length;start+=4){
+        const segment=route.slice(start,start+4);
+        const params=new URLSearchParams({api:1,origin:start?addr(route[start-1]):'Casamassima, BA, Italia',destination:addr(segment[segment.length-1]),travelmode:'driving'});
+        if(segment.length>1)params.set('waypoints',segment.slice(0,-1).map(addr).join('|'));
+        html+='<a href="https://www.google.com/maps/dir/?'+params+'" target="_blank" rel="noopener noreferrer">Apri in Google Maps '+(route.length>4?'· parte '+(1+start/4):'')+' ↗</a>';
+        }
+        html+='<p>Verifica indirizzi e tappe sulla mappa. Il giro non modifica il calendario.</p>';
+      }else html+=rows.length?'Nessuna posizione riconosciuta per il giro.':'Nessuna consegna diretta in Prep.';
+      const missing=rows.filter(x=>!x.p&&!urgent.includes(x));
+      if(missing.length)html+='<details><summary>Località da verificare · '+missing.length+'</summary>'+missing.map(x=>card(x,'?','Posizione non disponibile')).join('')+'</details>';
+      const box=document.getElementById('advice');
+      box.innerHTML=html;
+      box.onclick=e=>{const btn=e.target.closest('[data-client]');if(btn)openClient(rows[btn.dataset.client].c.id)};
+      document.getElementById('consigliDiretti').innerHTML=renderCardList(rows.map(x=>x.c),'Nessuna consegna diretta');
+      document.getElementById('consigliSped').innerHTML=renderCardList(prep.filter(shipping).concat(E.getBySection('standby')),'Nessuna spedizione / stand-by');
+    }
     function renderStandby() {
       document.getElementById('standbyList').innerHTML = renderCardList(E.getBySection('standby'), 'Nessun stand-by');
     }

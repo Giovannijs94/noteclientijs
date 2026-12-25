@@ -1,5 +1,5 @@
 /* Service Worker – Gestione Note Clienti PWA */
-const CACHE_NAME = 'note-clienti-v173-bozze';
+const CACHE_NAME = 'note-clienti-v174-mobile-giri';
 const ASSETS = [
   './',
   './index.html',
